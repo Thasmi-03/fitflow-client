@@ -28,27 +28,45 @@ import { Select } from "@/components/ui/select";
 const formSchema = z.object({
   image: z.string().min(1, "Image URL is required").trim(),
   name: z.string().min(1, "Name is required").trim(),
-  category: z.enum(["top", "bottom", "dress", "outerwear", "shoes", "accessory", "other"]),
+  category: z.enum([
+    "top",
+    "bottom",
+    "dress",
+    "outerwear",
+    "shoes",
+    "accessory",
+    "other",
+  ]),
   brand: z.string().optional().transform((val) => (typeof val === "string" ? val.trim() : "")),
-  color: z.string().optional().transform((s) =>
-    typeof s === "string" && s.trim().length > 0
-      ? s.split(",").map((c) => c.trim()).filter(Boolean)
-      : []
-  ),
+  color: z
+    .string()
+    .optional()
+    .transform((s) =>
+      typeof s === "string" && s.trim().length > 0
+        ? s.split(",").map((c) => c.trim()).filter(Boolean)
+        : []
+    ),
   material: z.string().optional().transform((val) => (typeof val === "string" ? val.trim() : "")),
   size: z.string().optional().transform((val) => (typeof val === "string" ? val.trim() : "")),
-  season: z.string().optional().transform((s) =>
-    typeof s === "string" && s.trim().length > 0
-      ? s.split(",").map((c) => c.trim()).filter(Boolean)
-      : ["all"]
-  ),
-  occasionTags: z.string().optional().transform((s) =>
-    typeof s === "string" && s.trim().length > 0
-      ? s.split(",").map((c) => c.trim()).filter(Boolean)
-      : []
-  ),
+  season: z
+    .string()
+    .optional()
+    .transform((s) =>
+      typeof s === "string" && s.trim().length > 0
+        ? s.split(",").map((c) => c.trim()).filter(Boolean)
+        : ["all"]
+    ),
+  occasionTags: z
+    .string()
+    .optional()
+    .transform((s) =>
+      typeof s === "string" && s.trim().length > 0
+        ? s.split(",").map((c) => c.trim()).filter(Boolean)
+        : []
+    ),
   purchasedAt: z.string().optional().transform((s) => (s ? new Date(s).toISOString() : undefined)),
-  usageCount: z.union([z.number().int().nonnegative().optional(), z.string().optional()])
+  usageCount: z
+    .union([z.number().int().nonnegative().optional(), z.string().optional()])
     .optional()
     .transform((v) => {
       if (typeof v === "number") return v;
@@ -91,13 +109,15 @@ async function createCloth(payload: Partial<FormValues>) {
       if (res?.status && (res.status === 200 || res.status === 201)) {
         return res.data;
       }
-    } catch (err) {}
+    } catch (err) {
+      // try next candidate
+    }
   }
 
   throw new Error("No API endpoint accepted the request.");
 }
 
-export default function ClothesNewEditForm(): JSX.Element{
+export default function ClothesNewEditForm(): JSX.Element {
   const [submitting, setSubmitting] = React.useState(false);
 
   const form = useForm<FormValues>({
@@ -110,7 +130,7 @@ export default function ClothesNewEditForm(): JSX.Element{
       color: [],
       material: "",
       size: "",
-      season: ["all"],
+      season: ["all"] as unknown as string, // schema expects string input which transforms to array
       occasionTags: [],
       purchasedAt: "",
       usageCount: 0,
@@ -172,6 +192,44 @@ export default function ClothesNewEditForm(): JSX.Element{
               )}
             />
           </FieldGroup>
+
+          <FieldGroup>
+            <Controller
+              name="name"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="cloth-name">Name</FieldLabel>
+                  <Input {...field} id="cloth-name" placeholder="e.g. Blue Denim Jacket" />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+          </FieldGroup>
+
+          <FieldGroup>
+            <Controller
+              name="category"
+              control={form.control}
+              render={({ field }) => (
+                <Field>
+                  <FieldLabel htmlFor="cloth-category">Category</FieldLabel>
+                  <Select {...field} id="cloth-category" options={[
+                    { value: "top", label: "Top" },
+                    { value: "bottom", label: "Bottom" },
+                    { value: "dress", label: "Dress" },
+                    { value: "outerwear", label: "Outerwear" },
+                    { value: "shoes", label: "Shoes" },
+                    { value: "accessory", label: "Accessory" },
+                    { value: "other", label: "Other" },
+                  ]}/>
+                </Field>
+              )}
+            />
+          </FieldGroup>
+
+          {/* add more fields as needed similarly (brand, color, price, etc.) */}
+
         </form>
       </CardContent>
 

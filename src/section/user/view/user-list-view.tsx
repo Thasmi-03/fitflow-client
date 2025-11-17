@@ -162,12 +162,12 @@ export default function UserListView() {
   const fetchUsers = async () => {
     try {
       const res = await getUsers()
-      
+
       const usersArray: UserItem[] = Array.isArray(res)
         ? res
         : Array.isArray((res as any)?.data)
-        ? (res as any).data
-        : []
+          ? (res as any).data
+          : []
 
       setRawData(usersArray)
     } catch (err) {

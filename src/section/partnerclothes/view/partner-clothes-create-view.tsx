@@ -1,10 +1,9 @@
-import PartnerClothesNewEditForm from "../partner-clothes-new-edit-form";
+// this is the page-level / view component that renders the form
+"use client";
 
-export default function PartnerClothesCreateView() {
-  return (
-    <div >
-      <h1>Create Partner Clothes</h1>
-      <PartnerClothesNewEditForm />
-    </div>
-  );
+import React from "react";
+import ClothesNewEditForm from "./partner-clothes-new-edit-form";
+
+export default function ClothesNewEditForm() {
+  return <ClothesNewEditForm />;
 }
